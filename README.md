@@ -1,4 +1,5 @@
 # SIMS — Hệ thống Quản lý Bán hàng và Tồn kho
+![CI Status](https://github.com/hohuu2005/-Sales_management_system/actions/workflows/ci.yml/badge.svg)
 
 Đồ án chuyên đề của **Nhóm 15** xây dựng theo kiến trúc **Monolithic MVC thuần túy** trên nền tảng **Laravel (PHP) & MySQL**, tham khảo bố cục thực tế từ KiotViet (tách biệt Back-office quản trị/kho và quầy bán hàng POS).
 
