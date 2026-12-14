@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>SIMS - Bộ Thiết Kế Wireframe & Prototype Hoàn Chỉnh (14 Frames Chuẩn Nghiệp Vụ Thực Tế)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
+  body { background: #0F172A; padding: 48px; display: flex; flex-direction: column; gap: 64px; align-items: flex-start; color: #1E293B; }
+  .frame-wrapper { display: flex; flex-direction: column; gap: 12px; }
+  .frame-header { display: flex; align-items: center; gap: 12px; }
+  .frame-badge { background: #38BDF8; color: #0F172A; font-weight: 800; font-size: 14px; padding: 6px 14px; border-radius: 6px; letter-spacing: 0.3px; }
+  .frame-badge.err { background: #F87171; color: #fff; }
+  .frame-badge.modal { background: #FACC15; color: #0F172A; }
+  .frame-desc { color: #E2E8F0; font-size: 15px; font-weight: 600; }
+
+  /* Khung màn hình Desktop chuẩn 1440x900 */
+  .screen { width: 1440px; min-height: 900px; background: #F1F5F9; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); border: 1px solid #334155; display: flex; flex-direction: column; }
+  .modal-row { display: flex; gap: 36px; align-items: flex-start; }
+  .modal-box { background: #FFFFFF; border-radius: 10px; border: 1px solid #CBD5E1; box-shadow: 0 20px 40px rgba(0,0,0,0.35); overflow: hidden; }
+  .modal-top { background: #0066CC; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
+  .modal-top.danger { background: #DC2626; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; background: #F8FAFC; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 12px; }
+
+  /* Thanh điều hướng KiotViet */
+  .topbar { height: 58px; background: #0066CC; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+  .topbar.warehouse { background: #0284C7; }
+  .topbar.pos { background: #004C99; }
+  .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 28px; }
+  .nav { display: flex; gap: 6px; }
+  .nav-item { padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; color: #E0F2FE; cursor: pointer; }
+  .nav-item.active { background: rgba(255,255,255,0.22); color: #fff; }
+  .user-info { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+  .user-pill { background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 20px; font-weight: 600; }
+
+  /* Bố cục & Thẻ */
+  .workspace { padding: 22px 24px; display: flex; gap: 20px; flex: 1; }
+  .card { background: #FFFFFF; border-radius: 8px; border: 1px solid #E2E8F0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  .card-title { font-size: 16px; font-weight: 700; color: #0F172A; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Nút bấm & Ô nhập liệu */
+  .btn { padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-blue { background: #0066CC; color: #fff; }
+  .btn-green { background: #16A34A; color: #fff; }
+  .btn-red { background: #DC2626; color: #fff; }
+  .btn-amber { background: #D97706; color: #fff; }
+  .btn-gray { background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; }
+  .btn-disabled { background: #CBD5E1; color: #64748B; cursor: not-allowed; }
+  .input { width: 100%; padding: 9px 12px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 14px; background: #fff; color: #0F172A; }
+  .input.readonly { background: #F1F5F9; color: #475569; }
+  .input.err { border: 2px solid #DC2626; background: #FEF2F2; color: #991B1B; font-weight: 600; }
+  .input-qty { width: 68px; padding: 6px 8px; border: 1px solid #94A3B8; border-radius: 5px; text-align: center; font-weight: 700; font-size: 14px; }
+  .input-price { width: 115px; padding: 6px 10px; border: 1px solid #94A3B8; border-radius: 5px; text-align: right; font-weight: 700; font-size: 14px; }
+  .field-label { font-size: 13px; font-weight: 600; color: #334155; display: block; margin-bottom: 6px; margin-top: 12px; }
+  .err-msg { color: #DC2626; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
+  .warn-msg { color: #B45309; font-size: 12px; font-weight: 600; margin-top: 4px; display: block; }
+
+  /* Bảng dữ liệu */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #F8FAFC; color: #475569; text-align: left; padding: 11px 12px; border-bottom: 2px solid #E2E8F0; font-weight: 700; font-size: 13px; }
+  td { padding: 11px 12px; border-bottom: 1px solid #E2E8F0; color: #0F172A; vertical-align: middle; }
+  .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+  .bg-green { background: #DCFCE7; color: #166534; }
+  .bg-red { background: #FEE2E2; color: #991B1B; }
+  .bg-blue { background: #DBEAFE; color: #1E40AF; }
+  .bg-amber { background: #FEF3C7; color: #92400E; }
+  .bg-gray { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; margin-right: 4px; }
+  .banner-err { background: #FEF2F2; border: 1px solid #F87171; border-left: 5px solid #DC2626; color: #991B1B; padding: 12px 16px; border-radius: 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================================================
+     FRAME 01: MÀN HÌNH ĐĂNG NHẬP (CHUẨN 1 NÚT DUY NHẤT - TỰ ĐIỀU HƯỚNG THEO ROLE)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 01</span>
+    <span class="frame-desc">01_Login_Screen — Đăng nhập tập trung & Tự động phân luồng theo Role (Sequence 2.3.1)</span>
+  </div>
+  <div class="screen" style="background:linear-gradient(135deg,#004C99 0%,#0070F4 100%); align-items:center; justify-content:center; flex-direction:row; gap:48px;">
+    <!-- Trạng thái 1A: Form đăng nhập chuẩn -->
+    <div class="card" style="width:420px; padding:36px; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+      <div style="text-align:center; margin-bottom:22px;">
+        <div style="background:#EFF6FF; color:#0066CC; font-weight:900; font-size:22px; padding:10px 18px; border-radius:8px; display:inline-block;">SIMS KIOT</div>
+        <h3 style="margin-top:12px; font-size:20px; color:#0F172A;">Đăng nhập hệ thống</h3>
+        <p style="color:#64748B; font-size:13px; margin-top:4px;">Hệ thống tự động nhận diện vai trò (Admin / Kho / POS)</p>
+      </div>
+      <label class="field-label">Tên đăng nhập</label>
+      <input class="input" value="admin">
+      <label class="field-label">Mật khẩu</label>
+      <input class="input" type="password" value="12345678">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 22px; font-size:13px;">
+        <span style="color:#475569;">☑ Duy trì phiên đăng nhập</span>
+        <span style="color:#0066CC; font-weight:600;">Đổi mật khẩu?</span>
+      </div>
+      <button class="btn btn-blue" style="width:100%; padding:13px; font-size:15px;">ĐĂNG NHẬP HỆ THỐNG</button>
+    </div>
+
+    <!-- Trạng thái 1B: Báo lỗi xác thực thực tế (Nhánh alt Sequence 2.3.1) -->
+    <div class="card" style="width:420px; padding:36px; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+      <div style="text-align:center; margin-bottom:16px;">
+        <h3 style="font-size:18px; color:#DC2626;">Trạng thái lỗi Đăng nhập</h3>
+        <p style="color:#64748B; font-size:12px;">Khi nhập sai mật khẩu hoặc tài khoản bị khóa</p>
+      </div>
+      <div class="banner-err" style="margin-bottom:14px;">
+        <span>❌ Tên đăng nhập hoặc mật khẩu không chính xác, hoặc tài khoản đã ngừng hoạt động!</span>
+      </div>
+      <label class="field-label">Tên đăng nhập</label>
+      <input class="input err" value="banhang_khoa">
+      <label class="field-label">Mật khẩu</label>
+      <input class="input err" type="password" value="12345">
+      <span class="err-msg">Vui lòng kiểm tra lại thông tin hoặc liên hệ Quản trị viên.</span>
+      <button class="btn btn-blue" style="width:100%; padding:13px; font-size:15px; margin-top:20px;">ĐĂNG NHẬP HỆ THỐNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 02: MODAL ĐỔI MẬT KHẨU & MÀN HÌNH CHẶN PHÂN QUYỀN 403 FORBIDDEN
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge modal">FRAME 02</span>
+    <span class="frame-desc">02_Modal_ChangePassword_And_403 — Đổi mật khẩu (Sequence 2.3.3) & Chặn phân quyền RBAC (Middleware CheckRole)</span>
+  </div>
+  <div class="modal-row">
+    <!-- Modal 2A: Đổi mật khẩu -->
+    <div class="modal-box" style="width:480px;">
+      <div class="modal-top"><span>🔐 ĐỔI MẬT KHẨU CÁ NHÂN</span><span>✕</span></div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:#475569; margin-bottom:10px;">Tài khoản đang đăng nhập: <b>Đào Văn Minh (BH003 - SALES)</b></p>
+        <label class="field-label">Mật khẩu hiện tại *</label>
+        <input class="input" type="password" value="12345678">
+        <label class="field-label">Mật khẩu mới (Tối thiểu 8 ký tự) *</label>
+        <input class="input" type="password" value="SIMS@2026">
+        <label class="field-label">Nhập lại mật khẩu mới *</label>
+        <input class="input" type="password" value="SIMS@2026">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Hủy bỏ</button>
+        <button class="btn btn-blue">Cập nhật mật khẩu</button>
+      </div>
+    </div>
+
+    <!-- Modal 2B: Cảnh báo 403 Forbidden thực tế -->
+    <div class="modal-box" style="width:560px;">
+      <div class="modal-top danger"><span>⛔ 403 FORBIDDEN - TỪ CHỐI TRUY CẬP</span><span>✕</span></div>
+      <div class="modal-body" style="text-align:center; padding:32px 24px;">
+        <div style="font-size:42px; margin-bottom:12px;">🛡️</div>
+        <h3 style="color:#0F172A; font-size:19px;">Bạn không có quyền truy cập chức năng này!</h3>
+        <p style="color:#475569; font-size:14px; margin-top:10px; line-height:1.6;">
+          Tài khoản <b>Đào Văn Minh (BH003)</b> thuộc vai trò <span class="badge bg-blue">SALES (Nhân viên bán hàng)</span>.<br>
+          Chức năng <b>Quản lý Nhân sự & Báo cáo Doanh thu</b> chỉ dành riêng cho vai trò <span class="badge bg-red">ADMIN</span>.
+        </p>
+      </div>
+      <div class="modal-footer" style="justify-content:center;">
+        <button class="btn btn-blue">← Quay lại màn hình Bán hàng POS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 03: MÀN HÌNH BÁN HÀNG POS CHUẨN (HAPPY PATH - ĐỒNG BỘ TIỀN MẶT)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 03</span>
+    <span class="frame-desc">03_POS_Active_Screen — Màn hình Bán hàng tại quầy POS chuẩn KiotViet (Sequence 2.3.5 & 2.3.6)</span>
+  </div>
+  <div class="screen">
+    <div class="topbar pos">
+      <div class="brand" style="flex:1;">
+        <span>SIMS POS</span>
+        <input class="input" style="width:460px;" value="Quét mã vạch hoặc nhập mã SKU sản phẩm (F3): SP001, SP002...">
+        <button class="btn btn-green">+ Quét mã (Enter)</button>
+      </div>
+      <div class="user-info">
+        <span class="user-pill">Ca Chiều | Thu ngân: Đào Văn Minh (BH003)</span>
+        <button class="btn btn-gray" style="padding:6px 12px;">📋 Lịch sử đơn trong ca</button>
+        <button class="btn btn-gray" style="padding:6px 12px;">🔑 Đổi MK</button>
+        <button class="btn btn-red" style="padding:6px 12px;">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <!-- Cột trái 70%: Giỏ hàng -->
+      <div class="card" style="flex:7; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title">
+            <span>GIỎ HÀNG ĐANG GIAO DỊCH (2 mặt hàng - 3 sản phẩm)</span>
+            <button class="btn btn-gray" style="font-size:12px; padding:5px 10px;">🗑 Làm mới giỏ hàng</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>STT</th><th>Mã SKU</th><th>Tên hàng hóa & Quy cách</th><th>ĐVT</th><th>Tồn kho</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Xóa</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td><td><b>SP001</b></td>
+                <td><b>Áo Polo Nam Basic</b><br><span class="badge bg-gray">Size: XL</span><span class="badge bg-gray">Màu: Đen</span></td>
+                <td>Cái</td><td><span class="badge bg-green">50</span></td>
+                <td>
+                  <button class="btn btn-gray" style="padding:4px 9px;">-</button>
+                  <input class="input-qty" value="2">
+                  <button class="btn btn-gray" style="padding:4px 9px;">+</button>
+                </td>
+                <td>199,000 đ</td><td><b>398,000 đ</b></td>
+                <td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+              </tr>
+              <tr>
+                <td>2</td><td><b>SP002</b></td>
+                <td><b>Nước Khoáng Lavie 500ml</b><br><span class="badge bg-gray">HSD: 01/05/2027</span></td>
+                <td>Chai</td><td><span class="badge bg-amber">8 (Sắp hết)</span></td>
+                <td>
+                  <button class="btn btn-gray" style="padding:4px 9px;">-</button>
+                  <input class="input-qty" value="1">
+                  <button class="btn btn-gray" style="padding:4px 9px;">+</button>
+                </td>
+                <td>6,000 đ</td><td><b>6,000 đ</b></td>
+                <td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="background:#F8FAFC; padding:12px 16px; border-radius:6px; border:1px solid #E2E8F0; display:flex; justify-content:space-between; font-size:13px; color:#475569;">
+          <span>💡 Phím tắt: <b>[F3]</b> Quét mã vạch | <b>[F8]</b> Chọn phương thức thanh toán | <b>[F9]</b> Hoàn tất & In hóa đơn</span>
+          <span>Trạng thái kho: <b>Đã khóa dòng (Row-level Lock) khi thanh toán</b></span>
+        </div>
+      </div>
+
+      <!-- Cột phải 30%: Thanh toán -->
+      <div class="card" style="flex:3; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title"><span>THANH TOÁN ĐƠN HÀNG</span><span class="badge bg-blue">#ORD-MỚI</span></div>
+          <div style="display:flex; justify-content:space-between; margin:12px 0; font-size:14px; color:#475569;">
+            <span>Tổng số lượng hàng:</span><b>03 sản phẩm</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin:14px 0; padding:12px; background:#EFF6FF; border-radius:6px; font-size:20px; color:#0066CC;">
+            <span style="font-weight:700;">Khách cần trả:</span><b>404,000 đ</b>
+          </div>
+
+          <label class="field-label">Phương thức thanh toán (F8)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
+            <div style="border:2px solid #0066CC; background:#EFF6FF; padding:11px; border-radius:6px; text-align:center; font-weight:700; color:#0066CC;">💵 Tiền mặt (CASH)</div>
+            <div style="border:1px solid #CBD5E1; padding:11px; border-radius:6px; text-align:center; font-weight:600; color:#475569;">📱 Quét mã VietQR</div>
+          </div>
+
+          <label class="field-label" style="margin-top:18px;">Tiền khách đưa (VNĐ) *</label>
+          <input class="input" style="font-size:20px; font-weight:800; text-align:right; color:#166534;" value="500,000">
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <span class="badge bg-gray">404,000</span>
+            <span class="badge bg-gray">410,000</span>
+            <span class="badge bg-blue">500,000</span>
+            <span class="badge bg-gray">1,000,000</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:20px; padding:14px; background:#F8FAFC; border-radius:6px; border:1px solid #E2E8F0;">
+            <span style="font-weight:600; color:#334155;">Tiền thừa trả khách:</span>
+            <b style="font-size:19px; color:#16A34A;">96,000 đ</b>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%; padding:18px; font-size:17px;">🖨️ THANH TOÁN & IN HÓA ĐƠN (F9)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 04: TRẠNG THÁI NGOẠI LỆ POS (VƯỢT TỒN KHO & KHÁCH ĐƯA THIẾU TIỀN)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge err">FRAME 04</span>
+    <span class="frame-desc">04_POS_Exception_Screen — Màn hình POS khi quét vượt tồn kho & Khách đưa thiếu tiền (Nút Thanh toán tự động khóa)</span>
+  </div>
+  <div class="screen">
+    <div class="topbar pos">
+      <div class="brand" style="flex:1;">
+        <span>SIMS POS</span>
+        <input class="input err" style="width:460px;" value="SP002">
+        <button class="btn btn-green">+ Quét mã (Enter)</button>
+      </div>
+      <div class="user-info">
+        <span class="user-pill">Ca Chiều | Thu ngân: Đào Văn Minh (BH003)</span>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="card" style="flex:7;">
+        <!-- Toast cảnh báo đỏ thực tế ngay trên màn hình -->
+        <div class="banner-err">
+          <span>⚠️ <b>Cảnh báo vượt tồn kho:</b> Mặt hàng <b>Nước Khoáng Lavie 500ml (SP002)</b> chỉ còn <b>08 Chai</b> tại Kệ B2 - Tầng 1. Không thể xuất bán <b>15 Chai</b>!</span>
+          <span style="font-weight:800; cursor:pointer;">✕</span>
+        </div>
+        <div class="card-title"><span>GIỎ HÀNG ĐANG GIAO DỊCH</span></div>
+        <table>
+          <thead>
+            <tr><th>STT</th><th>Mã SKU</th><th>Tên hàng hóa</th><th>ĐVT</th><th>Tồn kho</th><th>Số lượng yêu cầu</th><th>Đơn giá</th><th>Thành tiền</th><th>Xóa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td><b>SP001</b></td><td><b>Áo Polo Nam Basic</b></td><td>Cái</td><td><span class="badge bg-green">50</span></td>
+              <td><input class="input-qty" value="2"></td><td>199,000 đ</td><td><b>398,000 đ</b></td><td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+            </tr>
+            <tr style="background:#FEF2F2;">
+              <td>2</td><td><b>SP002</b></td><td><b>Nước Khoáng Lavie 500ml</b></td><td>Chai</td><td><span class="badge bg-red">Chỉ còn 8</span></td>
+              <td>
+                <input class="input-qty" style="border:2px solid #DC2626; background:#FEE2E2; color:#991B1B;" value="15">
+                <span class="err-msg">Vượt tồn (Tối đa: 8)</span>
+              </td>
+              <td>6,000 đ</td><td><b>90,000 đ</b></td><td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="flex:3; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title"><span>KIỂM TRA RÀNG BUỘC THANH TOÁN</span></div>
+          <div style="display:flex; justify-content:space-between; margin:14px 0; padding:12px; background:#EFF6FF; border-radius:6px; font-size:20px; color:#0066CC;">
+            <span style="font-weight:700;">Khách cần trả:</span><b>404,000 đ</b>
+          </div>
+          <label class="field-label">Tiền khách đưa (VNĐ) *</label>
+          <input class="input err" style="font-size:20px; text-align:right;" value="300,000">
+          <span class="err-msg">❌ Số tiền khách đưa chưa đủ! Khách còn thiếu: 104,000 đ.</span>
+
+          <div style="display:flex; justify-content:space-between; margin-top:20px; padding:14px; background:#FEF2F2; border-radius:6px; border:1px solid #FCA5A5;">
+            <span style="font-weight:600; color:#991B1B;">Số tiền còn thiếu:</span>
+            <b style="font-size:18px; color:#DC2626;">- 104,000 đ</b>
+          </div>
+        </div>
+        <button class="btn btn-disabled" style="width:100%; padding:18px; font-size:15px;">🔒 CHƯA ĐỦ ĐIỀU KIỆN THANH TOÁN (F9)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 05: 2 MODAL THANH TOÁN TÁCH BIỆT (TIỀN MẶT VS VIETQR KHÔNG BỊ MÂU THUẪN)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge modal">FRAME 05</span>
+    <span class="frame-desc">05_Modals_POS_Cash_And_VietQR — Tách riêng Phiếu thu Tiền mặt (có tiền thừa) và Cổng quét VietQR (khớp đúng số tiền)</span>
+  </div>
+  <div class="modal-row">
+    <!-- Modal 5A: Hóa đơn Tiền mặt (CASH) -->
+    <div class="modal-box" style="width:460px;">
+      <div class="modal-top" style="background:#16A34A;"><span>🧾 HÓA ĐƠN BÁN LẺ (TIỀN MẶT - CASH)</span><span>✕</span></div>
+      <div class="modal-body" style="font-size:13px; line-height:1.7;">
+        <div style="text-align:center; border-bottom:1px dashed #94A3B8; padding-bottom:10px; margin-bottom:10px;">
+          <h4 style="font-size:16px;">CỬA HÀNG BÁN LẺ SIMS KIOT</h4>
+          <p>Mã HĐ: <b>ORD-20261110-001</b> | Ngày: 10/11/2026 09:30</p>
+          <p>Thu ngân: Đào Văn Minh (BH003 - Ca Chiều)</p>
+        </div>
+        <table>
+          <thead><tr><th>Mặt hàng</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+          <tbody>
+            <tr><td>SP001 - Áo Polo Nam Basic</td><td>2</td><td>199,000</td><td><b>398,000</b></td></tr>
+            <tr><td>SP002 - Nước Khoáng Lavie</td><td>1</td><td>6,000</td><td><b>6,000</b></td></tr>
+          </tbody>
+        </table>
+        <div style="border-top:1px dashed #94A3B8; margin-top:12px; padding-top:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:15px;"><span><b>TỔNG TIỀN HÀNG:</b></span><b>404,000 đ</b></div>
+          <div style="display:flex; justify-content:space-between;"><span>Hình thức thanh toán:</span><b>Tiền mặt (CASH)</b></div>
+          <div style="display:flex; justify-content:space-between;"><span>Tiền khách đưa:</span><b>500,000 đ</b></div>
+          <div style="display:flex; justify-content:space-between; color:#16A34A; font-size:15px;"><span><b>Tiền thừa trả khách:</b></span><b>96,000 đ</b></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Đóng (ESC)</button>
+        <button class="btn btn-green">🖨️ In Hóa Đơn & Tạo Đơn Mới</button>
+      </div>
+    </div>
+
+    <!-- Modal 5B: Thanh toán Chuyển khoản VietQR (VIETQR) -->
+    <div class="modal-box" style="width:480px;">
+      <div class="modal-top"><span>📱 QUÉT MÃ CHUYỂN KHOẢN ĐỘNG (VIETQR)</span><span>✕</span></div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:13px; color:#475569;">Đơn hàng <b>#ORD-20261110-002</b> — Quét mã QR bên dưới để thanh toán chính xác số tiền</p>
+        <div style="width:190px; height:190px; margin:14px auto; border:2px solid #0066CC; border-radius:10px; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px;">
+          <div style="font-weight:900; color:#0066CC; font-size:16px;">[QR VIETQR NAPAS]</div>
+          <span style="font-size:11px; color:#64748B; margin-top:6px;">Nội dung: SIMS ORD20261110002</span>
+        </div>
+        <div style="background:#EFF6FF; padding:12px 16px; border-radius:8px; text-align:left; font-size:13px; line-height:1.8;">
+          <div style="display:flex; justify-content:space-between;"><span>Số tiền chuyển khoản:</span><b style="color:#0066CC; font-size:16px;">404,000 VNĐ</b></div>
+          <div style="display:flex; justify-content:space-between;"><span>Khách thanh toán (customer_paid):</span><b>404,000 VNĐ</b></div>
+          <div style="display:flex; justify-content:space-between;"><span>Tiền thừa (change_amount):</span><b>0 VNĐ (Khớp chính xác)</b></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Đổi phương thức</button>
+        <button class="btn btn-blue">✔ Xác nhận đã nhận tiền & In phiếu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 06: LỊCH SỬ ĐƠN HÀNG TRONG CA LÀM VIỆC POS (GET /pos/history)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 06</span>
+    <span class="frame-desc">06_POS_Shift_History — Màn hình Tra cứu Lịch sử đơn hàng trong ca của nhân viên SALES (Sequence 2.3.7)</span>
+  </div>
+  <div class="screen" style="min-height:720px;">
+    <div class="topbar pos">
+      <div class="brand">
+        <span>SIMS POS</span>
+        <div class="nav">
+          <span class="nav-item">🛒 Quầy Thu Ngân (/pos)</span>
+          <span class="nav-item active">📋 Lịch sử đơn hàng trong ca (/pos/history)</span>
+        </div>
+      </div>
+      <div class="user-info"><span class="user-pill">Thu ngân: Đào Văn Minh (BH003 - Ca Chiều)</span></div>
+    </div>
+    <div class="workspace" style="flex-direction:column;">
+      <div class="card">
+        <div class="card-title">
+          <span>DANH SÁCH HÓA ĐƠN ĐÃ LẬP TRONG CA LÀM VIỆC CỦA BẠN</span>
+          <div style="display:flex; gap:10px;">
+            <input class="input" style="width:260px;" value="Tìm mã đơn: ORD-20261110...">
+            <button class="btn btn-blue">Tìm kiếm</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Mã hóa đơn</th><th>Thời gian tạo</th><th>Thu ngân</th><th>Số mặt hàng</th><th>Tổng tiền hàng</th><th>Phương thức</th><th>Khách đưa</th><th>Tiền thừa</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>ORD-20261110-001</b></td><td>10/11/2026 09:30</td><td>Đào Văn Minh</td><td>2 mặt hàng (3 SP)</td>
+              <td><b>404,000 đ</b></td><td><span class="badge bg-green">CASH (Tiền mặt)</span></td><td>500,000 đ</td><td>96,000 đ</td>
+              <td><button class="btn btn-gray">👁 Xem & In lại</button></td>
+            </tr>
+            <tr>
+              <td><b>ORD-20261110-002</b></td><td>10/11/2026 10:15</td><td>Đào Văn Minh</td><td>1 mặt hàng (1 SP)</td>
+              <td><b>350,000 đ</b></td><td><span class="badge bg-blue">VIETQR (Chuyển khoản)</span></td><td>350,000 đ</td><td>0 đ</td>
+              <td><button class="btn btn-gray">👁 Xem & In lại</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 07: QUẢN LÝ HÀNG HÓA & DANH MỤC (HIỂN THỊ BADGE CHUẨN UX THAY VÌ JSON THÔ)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 07</span>
+    <span class="frame-desc">07_Admin_Products_And_Categories — Quản lý Danh mục & Hàng hóa với Badge thuộc tính trực quan (Sequence 2.2.1 - 2.2.6)</span>
+  </div>
+  <div class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <span>SIMS QUẢN TRỊ</span>
+        <div class="nav">
+          <span class="nav-item active">📦 Hàng hóa & Danh mục</span>
+          <span class="nav-item">📥 Phiếu nhập kho</span>
+          <span class="nav-item">👥 Nhân sự & Phân quyền</span>
+          <span class="nav-item">📊 Báo cáo & Thống kê</span>
+        </div>
+      </div>
+      <div class="user-info">
+        <span class="user-pill">Quản trị viên: Hồ Chí Hữu (NV001 - ADMIN)</span>
+        <button class="btn btn-red" style="padding:6px 12px;">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <!-- Cột trái: Danh mục ngành hàng -->
+      <div class="card" style="width:290px;">
+        <div class="card-title">
+          <span>DANH MỤC NGÀNH HÀNG</span>
+          <button class="btn btn-blue" style="padding:5px 10px; font-size:12px;">+ Thêm</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:14px;">
+          <div style="background:#EFF6FF; color:#0066CC; font-weight:700; padding:10px 12px; border-radius:6px; display:flex; justify-content:space-between;">
+            <span>📁 Tất cả ngành hàng</span><span>(3)</span>
+          </div>
+          <div style="padding:10px 12px; border:1px solid #E2E8F0; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+            <div><b>Thời trang</b><br><span style="font-size:11px; color:#64748B;">Slug: thoi-trang (2 SP)</span></div>
+            <div style="display:flex; gap:4px;"><button class="btn btn-gray" style="padding:4px 8px; font-size:11px;">Sửa</button><button class="btn btn-red" style="padding:4px 8px; font-size:11px;">Xóa</button></div>
+          </div>
+          <div style="padding:10px 12px; border:1px solid #E2E8F0; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+            <div><b>Đồ uống</b><br><span style="font-size:11px; color:#64748B;">Slug: do-uong (1 SP)</span></div>
+            <div style="display:flex; gap:4px;"><button class="btn btn-gray" style="padding:4px 8px; font-size:11px;">Sửa</button><button class="btn btn-red" style="padding:4px 8px; font-size:11px;">Xóa</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Bảng sản phẩm -->
+      <div class="card" style="flex:1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div style="display:flex; gap:10px;">
+            <input class="input" style="width:360px;" value="Tìm kiếm theo Mã SKU hoặc Tên hàng hóa...">
+            <button class="btn btn-blue">Tìm kiếm</button>
+          </div>
+          <button class="btn btn-green">+ Thêm mới hàng hóa</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Mã SKU</th><th>Tên hàng hóa</th><th>Danh mục</th><th>ĐVT</th><th>Giá vốn</th><th>Giá bán lẻ</th><th>Tồn kho</th><th>Vị trí kệ</th><th>Quy cách / Thuộc tính</th><th>Trạng thái</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>SP001</b></td><td><b>Áo Polo Nam Basic</b></td><td>Thời trang</td><td>Cái</td><td>120,000 đ</td><td><b>199,000 đ</b></td>
+              <td><span class="badge bg-green">50 (An toàn)</span></td><td>Kệ A1 - Tầng 1</td>
+              <td><span class="badge bg-gray">Size: XL</span><span class="badge bg-gray">Màu: Đen</span></td>
+              <td><span class="badge bg-green">Đang KD</span></td>
+              <td><button class="btn btn-gray" style="padding:5px 10px;">Sửa</button> <button class="btn btn-red" style="padding:5px 10px;">Ngừng KD</button></td>
+            </tr>
+            <tr style="background:#FFFBEB;">
+              <td><b>SP002</b></td><td><b>Nước Khoáng Lavie 500ml</b></td><td>Đồ uống</td><td>Chai</td><td>3,500 đ</td><td><b>6,000 đ</b></td>
+              <td><span class="badge bg-red">8 (Dưới định mức 10)</span></td><td>Kệ B2 - Tầng 1</td>
+              <td><span class="badge bg-amber">HSD: 01/05/2027</span></td>
+              <td><span class="badge bg-green">Đang KD</span></td>
+              <td><button class="btn btn-gray" style="padding:5px 10px;">Sửa</button> <button class="btn btn-red" style="padding:5px 10px;">Ngừng KD</button></td>
+            </tr>
+            <tr>
+              <td><b>SP003</b></td><td><b>Quần Jeans Nam Slimfit</b></td><td>Thời trang</td><td>Cái</td><td>220,000 đ</td><td><b>350,000 đ</b></td>
+              <td><span class="badge bg-green">25 (An toàn)</span></td><td>Kệ A2 - Tầng 1</td>
+              <td><span class="badge bg-gray">Size: 31</span><span class="badge bg-gray">Màu: Xanh đậm</span></td>
+              <td><span class="badge bg-green">Đang KD</span></td>
+              <td><button class="btn btn-gray" style="padding:5px 10px;">Sửa</button> <button class="btn btn-red" style="padding:5px 10px;">Ngừng KD</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 08: MODAL THÊM HÀNG HÓA (CÓ VALIDATE TRÙNG SKU) & MODAL THÊM DANH MỤC
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge modal">FRAME 08</span>
+    <span class="frame-desc">08_Modals_Product_And_Category — Form Thêm/Sửa Hàng hóa (hiển thị thuộc tính theo ngành hàng + bắt lỗi 422) & Thêm Danh mục</span>
+  </div>
+  <div class="modal-row">
+    <!-- Modal 8A: Thêm sản phẩm kèm trạng thái Validate trực tiếp -->
+    <div class="modal-box" style="width:680px;">
+      <div class="modal-top"><span>📦 THÊM MỚI HÀNG HÓA & KHỞI TẠO TỒN KHO</span><span>✕</span></div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div>
+            <label class="field-label">Mã hàng hóa (SKU - Duy nhất) *</label>
+            <input class="input err" value="SP001">
+            <span class="err-msg">✖ Mã SKU "SP001" đã tồn tại trên hệ thống!</span>
+          </div>
+          <div>
+            <label class="field-label">Tên sản phẩm *</label>
+            <input class="input" value="Áo Sơ Mi Oxford Trắng">
+          </div>
+          <div>
+            <label class="field-label">Danh mục ngành hàng *</label>
+            <input class="input" value="▾ Thời trang (Hiển thị thuộc tính Size / Màu)">
+          </div>
+          <div>
+            <label class="field-label">Đơn vị tính *</label>
+            <input class="input" value="Cái">
+          </div>
+          <div>
+            <label class="field-label">Giá vốn (VNĐ) *</label>
+            <input class="input" value="180,000">
+          </div>
+          <div>
+            <label class="field-label">Giá bán lẻ (VNĐ) *</label>
+            <input class="input" style="border:2px solid #D97706; background:#FFFBEB;" value="150,000">
+            <span class="warn-msg">⚠ Cảnh báo: Giá bán lẻ đang thấp hơn Giá vốn (180,000 đ)!</span>
+          </div>
+          <div>
+            <label class="field-label">Định mức tồn kho tối thiểu (Safety Stock)</label>
+            <input class="input" value="10">
+          </div>
+          <div>
+            <label class="field-label">Vị trí kệ lưu kho</label>
+            <input class="input" value="Kệ A3 - Tầng 2">
+          </div>
+        </div>
+        <div style="margin-top:16px; padding:14px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px;">
+          <b style="font-size:13px; color:#0066CC;">Thuộc tính theo ngành hàng "Thời trang" (Lưu tự động vào attributes_json):</b>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;">
+            <div><label class="field-label" style="margin-top:0;">Kích cỡ (Size)</label><input class="input" value="L"></div>
+            <div><label class="field-label" style="margin-top:0;">Màu sắc (Color)</label><input class="input" value="Trắng"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Hủy bỏ</button>
+        <button class="btn btn-blue">💾 Lưu sản phẩm</button>
+      </div>
+    </div>
+
+    <!-- Modal 8B: Thêm/Sửa Danh mục ngành hàng -->
+    <div class="modal-box" style="width:440px;">
+      <div class="modal-top"><span>📁 THÊM MỚI DANH MỤC NGÀNH HÀNG</span><span>✕</span></div>
+      <div class="modal-body">
+        <label class="field-label">Tên danh mục ngành hàng *</label>
+        <input class="input" value="Phụ kiện thời trang">
+        <label class="field-label">Đường dẫn tĩnh (Slug tự động)</label>
+        <input class="input readonly" value="phu-kien-thoi-trang" readonly>
+        <label class="field-label">Mô tả danh mục</label>
+        <input class="input" value="Thắt lưng, ví da, mũ nón các loại">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Đóng</button>
+        <button class="btn btn-blue">Lưu danh mục</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 09: 2 DIALOG RÀNG BUỘC KHÓA NGOẠI (RESTRICT) & XÓA MỀM (SOFT DEACTIVATE)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge err">FRAME 09</span>
+    <span class="frame-desc">09_Modals_Constraint_Restrict_And_SoftDelete — Hộp thoại chặn xóa Danh mục có SP & Xác nhận ngừng kinh doanh (Sequence 2.2.3 & 2.2.6)</span>
+  </div>
+  <div class="modal-row">
+    <!-- Dialog 9A: Chặn xóa danh mục đang có sản phẩm -->
+    <div class="modal-box" style="width:500px;">
+      <div class="modal-top danger"><span>🛑 KHÔNG THỂ XÓA DANH MỤC NGÀNH HÀNG</span><span>✕</span></div>
+      <div class="modal-body" style="line-height:1.6; font-size:14px;">
+        <p>Danh mục <b>"Thời trang"</b> hiện đang chứa <b>02 sản phẩm</b> đang quản lý trong kho (<code>SP001</code>, <code>SP003</code>).</p>
+        <div style="background:#FEF2F2; border-left:4px solid #DC2626; padding:12px; margin-top:12px; color:#991B1B; font-size:13px;">
+          Theo quy tắc bảo toàn dữ liệu (<code>ON DELETE RESTRICT</code>), hệ thống không cho phép xóa danh mục đang có hàng hóa trực thuộc. Vui lòng chuyển các sản phẩm sang danh mục khác trước khi thực hiện xóa.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-blue">Đã hiểu</button>
+      </div>
+    </div>
+
+    <!-- Dialog 9B: Xác nhận chuyển sang Ngừng kinh doanh (is_active = 0) -->
+    <div class="modal-box" style="width:520px;">
+      <div class="modal-top" style="background:#D97706;"><span>⚠️ XÁC NHẬN NGỪNG KINH DOANH HÀNG HÓA</span><span>✕</span></div>
+      <div class="modal-body" style="line-height:1.6; font-size:14px;">
+        <p>Mặt hàng <b>SP001 - Áo Polo Nam Basic</b> đã phát sinh trong các hóa đơn bán hàng và phiếu nhập kho trước đây.</p>
+        <div style="background:#FFFBEB; border-left:4px solid #D97706; padding:12px; margin-top:12px; color:#92400E; font-size:13px;">
+          Để bảo toàn chứng từ kế toán lịch sử, hệ thống sẽ chuyển sản phẩm sang trạng thái <b>Ngừng kinh doanh (Ẩn khỏi màn hình quét POS)</b> thay vì xóa vĩnh viễn khỏi cơ sở dữ liệu.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Hủy thao tác</button>
+        <button class="btn btn-amber">Đồng ý chuyển sang Ngừng kinh doanh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 10: MÀN HÌNH LẬP PHIẾU NHẬP KHO (CÓ Ô INPUT SỐ LƯỢNG, GIÁ NHẬP & NÚT XÓA DÒNG)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 10</span>
+    <span class="frame-desc">10_Stock_Import_Create — Màn hình Lập phiếu nhập kho cho Thủ kho với ô chỉnh sửa Số lượng/Đơn giá trực tiếp (Sequence 2.3.8)</span>
+  </div>
+  <div class="screen">
+    <div class="topbar warehouse">
+      <div class="brand">
+        <span>SIMS KHO HÀNG</span>
+        <div class="nav">
+          <span class="nav-item active">📥 Lập phiếu nhập kho (/stock-imports/create)</span>
+          <span class="nav-item">📜 Lịch sử phiếu nhập (/stock-imports)</span>
+          <span class="nav-item">⚠️ Cảnh báo tồn kho (/reports/inventory)</span>
+        </div>
+      </div>
+      <div class="user-info">
+        <span class="user-pill">Thủ kho: Nguyễn Ngọc Sơn (TK002 - Ca Sáng)</span>
+        <button class="btn btn-red" style="padding:6px 12px;">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="card" style="flex:7;">
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
+          <input class="input" value="Quét mã vạch hoặc tìm tên hàng hóa cần nhập kho (VD: SP002 - Nước Khoáng Lavie)...">
+          <button class="btn btn-blue" style="white-space:nowrap;">+ Thêm vào phiếu</button>
+        </div>
+        <div class="card-title"><span>DANH SÁCH MẶT HÀNG NHẬP KHO (2 mặt hàng)</span></div>
+        <table>
+          <thead>
+            <tr><th>STT</th><th>Mã SKU</th><th>Tên hàng hóa</th><th>ĐVT</th><th>Tồn hiện tại</th><th>Số lượng nhập *</th><th>Đơn giá nhập (VNĐ) *</th><th>Thành tiền</th><th>Xóa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td><b>SP002</b></td><td><b>Nước Khoáng Lavie 500ml</b></td><td>Chai</td><td><span class="badge bg-red">8 (Sắp hết)</span></td>
+              <td><input class="input-qty" value="100"></td>
+              <td><input class="input-price" value="3,500"></td>
+              <td><b>350,000 đ</b></td>
+              <td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+            </tr>
+            <tr>
+              <td>2</td><td><b>SP001</b></td><td><b>Áo Polo Nam Basic</b></td><td>Cái</td><td><span class="badge bg-green">50</span></td>
+              <td><input class="input-qty" value="20"></td>
+              <td><input class="input-price" value="120,000"></td>
+              <td><b>2,400,000 đ</b></td>
+              <td><button class="btn btn-red" style="padding:5px 9px;">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="flex:3; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title"><span>THÔNG TIN PHIẾU NHẬP KHO</span></div>
+          <label class="field-label">Mã phiếu nhập</label>
+          <input class="input readonly" value="IMP-20261110-101 (Tự động sinh)" readonly>
+          <label class="field-label">Nhân viên lập phiếu</label>
+          <input class="input readonly" value="Nguyễn Ngọc Sơn (TK002)" readonly>
+          <label class="field-label">Tên Nhà cung cấp *</label>
+          <input class="input" value="Công ty TNHH Thực phẩm & May mặc Miền Bắc">
+          <label class="field-label">Ghi chú chứng từ nhập</label>
+          <input class="input" value="Nhập bổ sung nước khoáng Lavie chạm ngưỡng cảnh báo">
+          <div style="display:flex; justify-content:space-between; margin:22px 0; padding:14px; background:#EFF6FF; border-radius:6px; font-size:18px; color:#0066CC;">
+            <span style="font-weight:700;">Tổng tiền nhập:</span><b>2,750,000 đ</b>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%; padding:18px; font-size:16px;">✔ HOÀN THÀNH & CỘNG TỒN KHO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 11: LỊCH SỬ PHIẾU NHẬP KHO (GET /stock-imports)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 11</span>
+    <span class="frame-desc">11_Stock_Import_History — Màn hình Tra cứu Lịch sử Phiếu nhập kho (Sequence 2.3.9)</span>
+  </div>
+  <div class="screen" style="min-height:700px;">
+    <div class="topbar warehouse">
+      <div class="brand">
+        <span>SIMS KHO HÀNG</span>
+        <div class="nav">
+          <span class="nav-item">📥 Lập phiếu nhập kho</span>
+          <span class="nav-item active">📜 Lịch sử phiếu nhập (/stock-imports)</span>
+          <span class="nav-item">⚠️ Cảnh báo tồn kho</span>
+        </div>
+      </div>
+      <div class="user-info"><span class="user-pill">Thủ kho: Nguyễn Ngọc Sơn (TK002)</span></div>
+    </div>
+    <div class="workspace">
+      <div class="card" style="width:100%;">
+        <div class="card-title">
+          <span>DANH SÁCH CHỨNG TỪ NHẬP KHO ĐÃ HOÀN TẤT</span>
+          <button class="btn btn-green">+ Tạo phiếu nhập mới</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Mã phiếu nhập</th><th>Ngày giờ nhập</th><th>Người lập phiếu</th><th>Nhà cung cấp</th><th>Số mặt hàng</th><th>Tổng giá trị nhập</th><th>Ghi chú</th><th>Chi tiết</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>IMP-20261110-101</b></td><td>10/11/2026 08:45</td><td>Nguyễn Ngọc Sơn (TK002)</td><td>Công ty TNHH Thực phẩm & May mặc Miền Bắc</td>
+              <td>2 mặt hàng (120 SP)</td><td><b>2,750,000 đ</b></td><td>Nhập bổ sung Lavie dưới định mức</td>
+              <td><button class="btn btn-gray">👁 Xem chi tiết</button></td>
+            </tr>
+            <tr>
+              <td><b>IMP-20261105-088</b></td><td>05/11/2026 14:20</td><td>Nguyễn Ngọc Sơn (TK002)</td><td>Xưởng May Mặc Hoàng Gia</td>
+              <td>2 mặt hàng (75 SP)</td><td><b>11,500,000 đ</b></td><td>Nhập hàng thời trang đầu tháng 11</td>
+              <td><button class="btn btn-gray">👁 Xem chi tiết</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 12: QUẢN LÝ NHÂN SỰ & PHÂN QUYỀN (CHẶN ADMIN TỰ HẠ QUYỀN / TỰ KHÓA MÌNH)
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 12</span>
+    <span class="frame-desc">12_User_And_Role_Management — Quản lý Nhân sự & Phân quyền (Đã khóa thao tác tự hạ quyền/tự khóa đối với Admin đang đăng nhập - Sequence 2.2.7 - 2.2.10)</span>
+  </div>
+  <div class="screen" style="min-height:740px;">
+    <div class="topbar">
+      <div class="brand">
+        <span>SIMS QUẢN TRỊ</span>
+        <div class="nav">
+          <span class="nav-item">📦 Hàng hóa & Danh mục</span>
+          <span class="nav-item">📥 Phiếu nhập kho</span>
+          <span class="nav-item active">👥 Nhân sự & Phân quyền (/users)</span>
+          <span class="nav-item">📊 Báo cáo & Thống kê</span>
+        </div>
+      </div>
+      <div class="user-info"><span class="user-pill">Quản trị viên: Hồ Chí Hữu (NV001 - ADMIN)</span></div>
+    </div>
+    <div class="workspace">
+      <div class="card" style="width:100%;">
+        <div class="card-title">
+          <span>DANH SÁCH TÀI KHOẢN NHÂN VIÊN TRONG HỆ THỐNG</span>
+          <button class="btn btn-green">+ Thêm nhân viên mới</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Mã NV</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Số điện thoại</th><th>Ca làm việc</th><th>Vai trò (Role)</th><th>Trạng thái</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody>
+            <tr style="background:#F8FAFC;">
+              <td><b>NV001</b></td><td>admin</td><td><b>Hồ Chí Hữu</b> <span class="badge bg-blue">Bạn</span></td>
+              <td>huu.admin@sims.vn</td><td>0901000001</td><td>Hành chính</td>
+              <td><span class="badge bg-blue">ADMIN (Cố định)</span></td>
+              <td><span class="badge bg-green">Đang hoạt động</span></td>
+              <td>
+                <button class="btn btn-gray" style="padding:5px 10px;">Sửa thông tin</button>
+                <span style="font-size:12px; color:#64748B; margin-left:6px;">(Không thể tự khóa)</span>
+              </td>
+            </tr>
+            <tr>
+              <td><b>TK002</b></td><td>thukho</td><td><b>Nguyễn Ngọc Sơn</b></td>
+              <td>son.stock@sims.vn</td><td>0901000002</td><td>Ca Sáng</td>
+              <td><input class="input" style="width:155px; padding:5px 8px; font-weight:700;" value="▾ STOCKKEEPER"></td>
+              <td><span class="badge bg-green">Đang hoạt động</span></td>
+              <td>
+                <button class="btn btn-gray" style="padding:5px 10px;">Sửa</button>
+                <button class="btn btn-blue" style="padding:5px 10px;">Lưu Role</button>
+                <button class="btn btn-red" style="padding:5px 10px;">Khóa TK</button>
+              </td>
+            </tr>
+            <tr>
+              <td><b>BH003</b></td><td>banhang</td><td><b>Đào Văn Minh</b></td>
+              <td>minh.sales@sims.vn</td><td>0901000003</td><td>Ca Chiều</td>
+              <td><input class="input" style="width:155px; padding:5px 8px; font-weight:700;" value="▾ SALES"></td>
+              <td><span class="badge bg-green">Đang hoạt động</span></td>
+              <td>
+                <button class="btn btn-gray" style="padding:5px 10px;">Sửa</button>
+                <button class="btn btn-blue" style="padding:5px 10px;">Lưu Role</button>
+                <button class="btn btn-red" style="padding:5px 10px;">Khóa TK</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 13: MODAL THÊM / CẬP NHẬT NHÂN VIÊN (POST /users, PUT /users/{id})
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge modal">FRAME 13</span>
+    <span class="frame-desc">13_Modal_User_Create_Edit — Biểu mẫu Thêm mới / Cập nhật Nhân viên (Sequence 2.2.7 & 2.2.8)</span>
+  </div>
+  <div class="modal-row">
+    <div class="modal-box" style="width:620px;">
+      <div class="modal-top"><span>👤 THÊM MỚI TÀI KHOẢN NHÂN VIÊN</span><span>✕</span></div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div><label class="field-label">Mã nhân viên (employee_code) *</label><input class="input" value="BH004"></div>
+          <div><label class="field-label">Tên đăng nhập (username) *</label><input class="input" value="banhang02"></div>
+          <div><label class="field-label">Họ và tên nhân viên *</label><input class="input" value="Lê Thị Mai"></div>
+          <div><label class="field-label">Số điện thoại *</label><input class="input" value="0901000004"></div>
+          <div><label class="field-label">Địa chỉ Email *</label><input class="input" value="mai.sales@sims.vn"></div>
+          <div><label class="field-label">Ca làm việc *</label><input class="input" value="▾ Ca Sáng (07:30 - 15:00)"></div>
+          <div><label class="field-label">Vai trò truy cập (Role) *</label><input class="input" value="▾ SALES (Nhân viên bán hàng POS)"></div>
+          <div><label class="field-label">Mật khẩu khởi tạo *</label><input class="input" type="password" value="12345678"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-gray">Hủy bỏ</button>
+        <button class="btn btn-blue">✔ Tạo tài khoản nhân viên</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================================
+     FRAME 14: BÁO CÁO DOANH THU (CÓ BỘ LỌC TỪ NGÀY - ĐẾN NGÀY) & CẢNH BÁO TỒN KHO
+     ========================================================================================= -->
+<div class="frame-wrapper">
+  <div class="frame-header">
+    <span class="frame-badge">FRAME 14</span>
+    <span class="frame-desc">14_Reports_Revenue_And_Inventory — Báo cáo Doanh thu có Bộ lọc ngày (Sequence 2.2.11) & Cảnh báo Tồn kho (Sequence 2.2.12)</span>
+  </div>
+  <div class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <span>SIMS QUẢN TRỊ</span>
+        <div class="nav">
+          <span class="nav-item">📦 Hàng hóa & Danh mục</span>
+          <span class="nav-item">📥 Phiếu nhập kho</span>
+          <span class="nav-item">👥 Nhân sự & Phân quyền</span>
+          <span class="nav-item active">📊 Báo cáo & Thống kê (/reports)</span>
+        </div>
+      </div>
+      <div class="user-info"><span class="user-pill">Quản trị viên: Hồ Chí Hữu (NV001 - ADMIN)</span></div>
+    </div>
+    <div class="workspace" style="flex-direction:column;">
+      <!-- Thanh lọc Từ ngày - Đến ngày khớp 100% với ReportController::revenueReport -->
+      <div class="card" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <b style="font-size:14px;">📅 Kỳ thống kê doanh thu:</b>
+          <span style="font-size:13px; color:#475569;">Từ ngày (start_date):</span>
+          <input class="input" style="width:155px;" value="01/11/2026">
+          <span style="font-size:13px; color:#475569;">Đến ngày (end_date):</span>
+          <input class="input" style="width:155px;" value="10/11/2026">
+          <button class="btn btn-blue">🔍 Thống kê dữ liệu</button>
+        </div>
+        <button class="btn btn-gray">⬇ Xuất báo cáo Excel / PDF</button>
+      </div>
+
+      <!-- 3 Thẻ KPI -->
+      <div style="display:flex; gap:20px;">
+        <div class="card" style="flex:1; border-left:5px solid #0066CC;">
+          <span style="color:#64748B; font-size:13px; font-weight:600;">TỔNG DOANH THU TRONG KỲ (total_revenue)</span>
+          <h2 style="color:#0066CC; margin-top:8px; font-size:26px;">18,450,000 VNĐ</h2>
+        </div>
+        <div class="card" style="flex:1; border-left:5px solid #16A34A;">
+          <span style="color:#64748B; font-size:13px; font-weight:600;">TỔNG SỐ HÓA ĐƠN HOÀN TẤT (total_orders)</span>
+          <h2 style="color:#16A34A; margin-top:8px; font-size:26px;">42 Đơn hàng</h2>
+        </div>
+        <div class="card" style="flex:1; border-left:5px solid #DC2626;">
+          <span style="color:#64748B; font-size:13px; font-weight:600;">SẢN PHẨM CHẠM NGƯỠNG AN TOÀN (current_stock &lt;= safety_stock)</span>
+          <h2 style="color:#DC2626; margin-top:8px; font-size:26px;">01 Mặt hàng (Cần nhập bổ sung)</h2>
+        </div>
+      </div>
+
+      <!-- Biểu đồ doanh thu & Bảng cảnh báo tồn kho -->
+      <div style="display:flex; gap:20px; flex:1;">
+        <div class="card" style="flex:5;">
+          <div class="card-title"><span>BIỂU ĐỒ DOANH THU THEO NGÀY (01/11/2026 - 10/11/2026)</span></div>
+          <div style="display:flex; align-items:flex-end; gap:20px; height:260px; padding:24px 16px 0; border-bottom:2px solid #CBD5E1; margin-top:24px;">
+            <div style="flex:1; background:#3B82F6; height:45%; border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; padding-top:8px; font-weight:700;">2.1M<br><span style="font-weight:400;">06/11</span></div>
+            <div style="flex:1; background:#3B82F6; height:65%; border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; padding-top:8px; font-weight:700;">3.4M<br><span style="font-weight:400;">07/11</span></div>
+            <div style="flex:1; background:#3B82F6; height:55%; border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; padding-top:8px; font-weight:700;">2.8M<br><span style="font-weight:400;">08/11</span></div>
+            <div style="flex:1; background:#3B82F6; height:82%; border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; padding-top:8px; font-weight:700;">4.6M<br><span style="font-weight:400;">09/11</span></div>
+            <div style="flex:1; background:#16A34A; height:98%; border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; padding-top:8px; font-weight:700;">5.55M<br><span style="font-weight:400;">10/11</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="flex:5;">
+          <div class="card-title"><span style="color:#DC2626;">⚠️ BẢNG CẢNH BÁO TỒN KHO (/reports/inventory)</span></div>
+          <table>
+            <thead>
+              <tr><th>Mã SKU</th><th>Tên sản phẩm</th><th>Tồn hiện tại</th><th>Định mức tối thiểu</th><th>Vị trí kệ</th><th>Trạng thái</th><th>Hành động</th></tr>
+            </thead>
+            <tbody>
+              <tr style="background:#FEF2F2;">
+                <td><b>SP002</b></td><td><b>Nước Khoáng Lavie 500ml</b></td>
+                <td><b style="color:#DC2626; font-size:15px;">8 Chai</b></td><td>10 Chai</td><td>Kệ B2 - Tầng 1</td>
+                <td><span class="badge bg-red">Chạm ngưỡng!</span></td>
+                <td><button class="btn btn-blue" style="padding:5px 10px; font-size:12px;">+ Nhập bổ sung</button></td>
+              </tr>
+              <tr>
+                <td><b>SP003</b></td><td>Quần Jeans Nam Slimfit</td>
+                <td><b>25 Cái</b></td><td>10 Cái</td><td>Kệ A2 - Tầng 1</td>
+                <td><span class="badge bg-green">Đủ hàng</span></td>
+                <td><span style="font-size:12px; color:#64748B;">—</span></td>
+              </tr>
+              <tr>
+                <td><b>SP001</b></td><td>Áo Polo Nam Basic</td>
+                <td><b>50 Cái</b></td><td>10 Cái</td><td>Kệ A1 - Tầng 1</td>
+                <td><span class="badge bg-green">Đủ hàng</span></td>
+                <td><span style="font-size:12px; color:#64748B;">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
