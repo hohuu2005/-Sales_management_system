@@ -38,7 +38,7 @@ class Inventory extends Model
 
     public function hasEnoughStock(int $req_qty): bool
     {
-        return $this->current_stock >= $req_qty;
+        return $req_qty > 0 && $this->current_stock >= $req_qty;
     }
 
     public function deductStock(int $qty): void
