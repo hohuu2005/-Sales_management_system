@@ -1,0 +1,51 @@
+name: CI - Laravel SIMS Automated Testing
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Build & Run Unit / RBAC Tests
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+
+    steps:
+      - name: 1. Checkout ma nguon tu repository
+        uses: actions/checkout@v4
+
+      - name: 2. Cai dat moi truong PHP 8.2 va cac extension can thiet
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, xml, ctype, json, pdo, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: 3. Kiem tra thu muc cache cua Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: 4. Cache thu vien Composer de tang toc pipeline
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: 5. Cai dat thu vien phu thuoc (Composer)
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: 6. Chuan bi file moi truong (.env) va sinh APP_KEY
+        run: |
+          cp -n .env.example .env || true
+          php artisan key:generate
+
+      - name: 7. Chay toan bo Unit Test va Integration Test phan quyen RBAC
+        run: php artisan test --testdox
