@@ -21,10 +21,10 @@ jobs:
       - name: 1. Checkout ma nguon tu repository
         uses: actions/checkout@v4
 
-      - name: 2. Cai dat moi truong PHP 8.2 va cac extension can thiet
+      - name: 2. Cai dat moi truong PHP 8.4 va cac extension can thiet
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
+          php-version: "8.4"
           extensions: mbstring, xml, ctype, json, pdo, pdo_sqlite, sqlite3
           coverage: none
 
