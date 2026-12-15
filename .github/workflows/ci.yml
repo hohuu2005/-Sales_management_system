@@ -2,9 +2,9 @@ name: CI/CD - Laravel SIMS Pipeline
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, develop ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, develop ]
   workflow_dispatch:
 
 permissions:
@@ -49,12 +49,27 @@ jobs:
       - name: 5. Cai dat thu vien phu thuoc (Composer)
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: 6. Chuan bi file moi truong (.env) va sinh APP_KEY
+      - name: 6. Cai dat Node.js va thu vien frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: 7. Cai dat thu vien JS
+        run: npm ci
+
+      - name: 8. Build frontend (Vite)
+        run: npm run build
+
+      - name: 9. Chuan bi file moi truong (.env) va sinh APP_KEY
         run: |
           cp -n .env.example .env || true
           php artisan key:generate
 
-      - name: 7. Chay toan bo Unit Test va Integration Test phan quyen RBAC
+      - name: 10. Kiem tra dinh dang code (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: 11. Chay toan bo Unit Test va Integration Test phan quyen RBAC
         run: php artisan test --testdox
 
   # =====================================================================
