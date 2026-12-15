@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/hohuu2005/sims-laravel:latest
+    container_name: sims_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      APP_NAME: "SIMS"
+      APP_ENV: "production"
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost:8000"
+      # Khi chay thuc te, truyen APP_KEY qua file .env hoac bien moi truong
+      APP_KEY: "${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}"
+      DB_CONNECTION: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_DATABASE: "sims_db"
+      DB_USERNAME: "sims_user"
+      DB_PASSWORD: "${DB_PASSWORD:-sims_secret_2026}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: sims_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "sims_db"
+      MYSQL_USER: "sims_user"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-sims_secret_2026}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-root_secret_2026}"
+    ports:
+      - "3307:3306"
+    volumes:
+      - sims_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sims_mysql_data:

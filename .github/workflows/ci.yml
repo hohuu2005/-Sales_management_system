@@ -1,4 +1,4 @@
-name: CI - Laravel SIMS Automated Testing
+name: CI/CD - Laravel SIMS Pipeline
 
 on:
   push:
@@ -7,7 +7,14 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
+  # =====================================================================
+  # JOB 1 (CI): Cai dat PHP 8.4 & Chay 50 Unit Test / Integration RBAC
+  # =====================================================================
   test:
     name: Build & Run Unit / RBAC Tests
     runs-on: ubuntu-latest
@@ -49,3 +56,38 @@ jobs:
 
       - name: 7. Chay toan bo Unit Test va Integration Test phan quyen RBAC
         run: php artisan test --testdox
+
+  # =====================================================================
+  # JOB 2 (CD): Chi chay khi JOB CI 'test' PASS tren nhanh main/master
+  # Tu dong dong goi Docker Image va day len GitHub Container Registry
+  # =====================================================================
+  build-and-push:
+    name: CD - Build & Push Docker Image (GHCR)
+    needs: test
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout ma nguon
+        uses: actions/checkout@v4
+
+      - name: 2. Thiet lap Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 3. Dang nhap GitHub Container Registry (GHCR) bang GITHUB_TOKEN
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 4. Build va day Docker Image len GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/hohuu2005/sims-laravel:latest
+            ghcr.io/hohuu2005/sims-laravel:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
