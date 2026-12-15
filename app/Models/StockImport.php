@@ -28,7 +28,7 @@ class StockImport extends Model
 
     public static function generateImportCode(): string
     {
-        return 'IMP-' . date('YmdHis') . '-' . rand(100, 999);
+        return 'IMP-'.date('YmdHis').'-'.rand(100, 999);
     }
 
     public function stockkeeper(): BelongsTo

@@ -15,10 +15,10 @@ class OrderUnitTest extends TestCase
     /**
      * Happy Path (CASH): Tổng đơn 404.000đ, khách đưa 500.000đ -> Tiền thừa 96.000đ
      */
-    public function test_calculateChange_TienMatKhachDuaDu_TraVeTienThuaChinhXac(): void
+    public function test_calculate_change_tien_mat_khach_dua_du_tra_ve_tien_thua_chinh_xac(): void
     {
         // Arrange
-        $order = new Order();
+        $order = new Order;
         $order->payment_method = 'CASH';
         $order->total_amount = 404000;
 
@@ -32,10 +32,10 @@ class OrderUnitTest extends TestCase
     /**
      * Happy Path (VIETQR): Chuyển khoản khớp đúng 404.000đ -> Tiền thừa bằng 0
      */
-    public function test_calculateChange_ChuyenKhoanVietQR_TraVeKhong(): void
+    public function test_calculate_change_chuyen_khoan_viet_q_r_tra_ve_khong(): void
     {
         // Arrange
-        $order = new Order();
+        $order = new Order;
         $order->payment_method = 'VIETQR';
         $order->total_amount = 404000;
 
@@ -49,10 +49,10 @@ class OrderUnitTest extends TestCase
     /**
      * Boundary Test: Khách đưa tiền mặt vừa đủ tổng đơn -> Tiền thừa bằng 0
      */
-    public function test_calculateChange_TienMatVuaDuTongDon_TraVeKhong(): void
+    public function test_calculate_change_tien_mat_vua_du_tong_don_tra_ve_khong(): void
     {
         // Arrange
-        $order = new Order();
+        $order = new Order;
         $order->payment_method = 'CASH';
         $order->total_amount = 199000;
 
@@ -67,10 +67,10 @@ class OrderUnitTest extends TestCase
      * Boundary/Error Path: Khách đưa thiếu tiền (300.000đ < 404.000đ)
      * Hàm dùng max(0, $paid - $total_amount) nên trả về 0, không trả về số âm.
      */
-    public function test_calculateChange_KhachDuaThieuTien_TraVeKhongKhongAm(): void
+    public function test_calculate_change_khach_dua_thieu_tien_tra_ve_khong_khong_am(): void
     {
         // Arrange
-        $order = new Order();
+        $order = new Order;
         $order->payment_method = 'CASH';
         $order->total_amount = 404000;
 

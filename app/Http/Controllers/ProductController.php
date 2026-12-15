@@ -62,7 +62,7 @@ class ProductController extends Controller
         try {
             $product = $service->createWithInventory($data);
         } catch (Throwable $e) {
-            return back()->withErrors(['product' => 'Không lưu được sản phẩm: ' . $e->getMessage()])->withInput();
+            return back()->withErrors(['product' => 'Không lưu được sản phẩm: '.$e->getMessage()])->withInput();
         }
 
         return $this->redirectWithPriceWarning($data, "Đã thêm sản phẩm {$product->sku_code} - {$product->name}.");
@@ -81,7 +81,7 @@ class ProductController extends Controller
         try {
             $service->updateWithInventory($product, $data);
         } catch (Throwable $e) {
-            return back()->withErrors(['product' => 'Không lưu được sản phẩm: ' . $e->getMessage()])->withInput();
+            return back()->withErrors(['product' => 'Không lưu được sản phẩm: '.$e->getMessage()])->withInput();
         }
 
         return $this->redirectWithPriceWarning($data, "Đã cập nhật sản phẩm {$product->sku_code}.");
@@ -124,7 +124,7 @@ class ProductController extends Controller
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('sku_code', $keyword)
-                    ->orWhere('name', 'like', '%' . $keyword . '%');
+                    ->orWhere('name', 'like', '%'.$keyword.'%');
             });
         }
 

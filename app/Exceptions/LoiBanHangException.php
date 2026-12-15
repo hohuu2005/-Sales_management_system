@@ -10,6 +10,4 @@ namespace App\Exceptions;
 
 use Exception;
 
-class LoiBanHangException extends Exception
-{
-}
+class LoiBanHangException extends Exception {}

@@ -32,7 +32,7 @@ class PosOrderService
         $quantities = [];
         foreach ($items as $item) {
             $sku = trim((string) $item['sku_code']);
-            $key = 'sku:' . $sku;
+            $key = 'sku:'.$sku;
             $quantities[$key] = ($quantities[$key] ?? 0) + (int) $item['quantity'];
         }
 
@@ -138,6 +138,6 @@ class PosOrderService
 
     public function taoMaHoaDonUngVien(): string
     {
-        return 'ORD-' . date('YmdHis') . '-' . str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        return 'ORD-'.date('YmdHis').'-'.str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
     }
 }

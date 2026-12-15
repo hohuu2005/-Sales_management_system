@@ -27,8 +27,8 @@ class RbacAuthorizationTest extends TestCase
             'employee_code' => $code,
             'username' => $username,
             'password_hash' => Hash::make('12345678'),
-            'full_name' => 'Nhan vien ' . $role,
-            'email' => strtolower($username) . '@sims.vn',
+            'full_name' => 'Nhan vien '.$role,
+            'email' => strtolower($username).'@sims.vn',
             'phone' => '0901000000',
             'role' => $role,
             'work_shift' => 'Ca Sang',
@@ -39,7 +39,7 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 1. Authentication Test: Chưa đăng nhập truy cập trang Quản lý nhân sự -> Chuyển hướng về /login
      */
-    public function test_ChuaDangNhap_TruyCapQuanLyNhanSu_ChuyenHuongVeLogin(): void
+    public function test_chua_dang_nhap_truy_cap_quan_ly_nhan_su_chuyen_huong_ve_login(): void
     {
         // Act
         $response = $this->get('/users');
@@ -52,7 +52,7 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 2. RBAC Denied Test: Vai trò SALES truy cập Quản lý nhân sự (/users) -> 403 Forbidden
      */
-    public function test_Sales_TruyCapQuanLyNhanSu_TraVe403Forbidden(): void
+    public function test_sales_truy_cap_quan_ly_nhan_su_tra_ve403_forbidden(): void
     {
         // Arrange
         $sales = $this->createTestUser('SALES', 'BH901', 'sales_rbac_1');
@@ -67,7 +67,7 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 3. RBAC Denied Test: Vai trò SALES truy cập Báo cáo doanh thu (/reports/revenue) -> 403 Forbidden
      */
-    public function test_Sales_TruyCapBaoCaoDoanhThu_TraVe403Forbidden(): void
+    public function test_sales_truy_cap_bao_cao_doanh_thu_tra_ve403_forbidden(): void
     {
         // Arrange
         $sales = $this->createTestUser('SALES', 'BH902', 'sales_rbac_2');
@@ -82,7 +82,7 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 4. RBAC Denied Test: Vai trò STOCKKEEPER truy cập Quầy bán hàng (/pos) -> 403 Forbidden
      */
-    public function test_Stockkeeper_TruyCapQuayPOS_TraVe403Forbidden(): void
+    public function test_stockkeeper_truy_cap_quay_po_s_tra_ve403_forbidden(): void
     {
         // Arrange
         $stockkeeper = $this->createTestUser('STOCKKEEPER', 'TK901', 'stock_rbac_1');
@@ -97,7 +97,7 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 5. RBAC Denied Test: Vai trò STOCKKEEPER truy cập Quản lý nhân sự (/users) -> 403 Forbidden
      */
-    public function test_Stockkeeper_TruyCapQuanLyNhanSu_TraVe403Forbidden(): void
+    public function test_stockkeeper_truy_cap_quan_ly_nhan_su_tra_ve403_forbidden(): void
     {
         // Arrange
         $stockkeeper = $this->createTestUser('STOCKKEEPER', 'TK902', 'stock_rbac_2');
@@ -112,10 +112,10 @@ class RbacAuthorizationTest extends TestCase
     /**
      * 6. RBAC Allowed Test: ADMIN đi qua Middleware CheckRole('ADMIN') -> Được phép (200 OK)
      */
-    public function test_Admin_TruyCapPhanHeAdmin_DuocPhep200Ok(): void
+    public function test_admin_truy_cap_phan_he_admin_duoc_phep200_ok(): void
     {
         // Arrange
-        Route::middleware(['web', 'auth', CheckRole::class . ':ADMIN'])
+        Route::middleware(['web', 'auth', CheckRole::class.':ADMIN'])
             ->get('/_test-rbac/admin-only', fn () => response('ADMIN_ACCESS_GRANTED', 200));
 
         $admin = $this->createTestUser('ADMIN', 'NV901', 'admin_rbac_1');
@@ -132,10 +132,10 @@ class RbacAuthorizationTest extends TestCase
      * 7. RBAC Multi-Role Test: Quyền dùng chung ADMIN,STOCKKEEPER (như Báo cáo tồn kho)
      * -> STOCKKEEPER được phép (200 OK), SALES bị từ chối (403 Forbidden)
      */
-    public function test_CheckRoleNhieuVaiTro_StockkeeperDuocPhep_SalesBiTuChoi(): void
+    public function test_check_role_nhieu_vai_tro_stockkeeper_duoc_phep_sales_bi_tu_choi(): void
     {
         // Arrange
-        Route::middleware(['web', 'auth', CheckRole::class . ':ADMIN,STOCKKEEPER'])
+        Route::middleware(['web', 'auth', CheckRole::class.':ADMIN,STOCKKEEPER'])
             ->get('/_test-rbac/inventory-alert', fn () => response('INVENTORY_REPORT_OK', 200));
 
         $stockkeeper = $this->createTestUser('STOCKKEEPER', 'TK903', 'stock_rbac_3');

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('sku_code', 50)->unique()->index();
             $table->foreignId('category_id')->constrained('categories')->restrictOnDelete();
-            $table->string('name', 200  )->index();
+            $table->string('name', 200)->index();
             $table->string('unit', 30);
             $table->decimal('cost_price', 15, 2)->default(0);
             $table->decimal('selling_price', 15, 2);

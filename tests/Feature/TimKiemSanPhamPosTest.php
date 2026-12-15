@@ -32,14 +32,14 @@ class TimKiemSanPhamPosTest extends TestCase
     private function createProduct(string $sku, string $name, int $stock = 10, bool $active = true): Product
     {
         $creator = $this->createSalesUser([
-            'employee_code' => 'NV-CAT-' . substr($sku, -3),
-            'username' => 'cat-' . strtolower($sku),
-            'email' => strtolower($sku) . '@sims.vn',
+            'employee_code' => 'NV-CAT-'.substr($sku, -3),
+            'username' => 'cat-'.strtolower($sku),
+            'email' => strtolower($sku).'@sims.vn',
         ]);
 
         $category = Category::create([
-            'name' => 'Danh muc ' . $sku,
-            'slug' => 'danh-muc-' . strtolower($sku),
+            'name' => 'Danh muc '.$sku,
+            'slug' => 'danh-muc-'.strtolower($sku),
             'description' => null,
             'created_by' => $creator->id,
         ]);
@@ -106,7 +106,7 @@ class TimKiemSanPhamPosTest extends TestCase
     {
         $sales = $this->createSalesUser();
         for ($i = 1; $i <= 12; $i++) {
-            $this->createProduct('SP-LIMIT-' . $i, 'San pham limit ' . $i);
+            $this->createProduct('SP-LIMIT-'.$i, 'San pham limit '.$i);
         }
         $this->actingAs($sales)->getJson('/pos/search?q=limit')->assertOk()->assertJsonCount(10, 'data');
     }

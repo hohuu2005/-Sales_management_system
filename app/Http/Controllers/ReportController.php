@@ -24,7 +24,7 @@ class ReportController extends Controller
         ]);
 
         $end = ! empty($data['end_date']) ? date('Y-m-d', strtotime($data['end_date'])) : date('Y-m-d');
-        $start = ! empty($data['start_date']) ? date('Y-m-d', strtotime($data['start_date'])) : date('Y-m-d', strtotime($end . ' -6 days'));
+        $start = ! empty($data['start_date']) ? date('Y-m-d', strtotime($data['start_date'])) : date('Y-m-d', strtotime($end.' -6 days'));
 
         return view('reports.revenue', $this->buildRevenue($start, $end) + [
             'start_date' => $start,

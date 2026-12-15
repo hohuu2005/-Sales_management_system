@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
@@ -12,15 +12,15 @@ class Product extends Model
 
     protected $fillable = [
         'sku_code', 'category_id', 'name', 'unit',
-        'cost_price', 'selling_price', 'image_url', 'attributes_json', 'is_active'
+        'cost_price', 'selling_price', 'image_url', 'attributes_json', 'is_active',
     ];
 
     // THÊM ĐOẠN NÀY ĐỂ ÉP KIỂU JSON
     protected $casts = [
-        'cost_price'      => 'decimal:2',
-        'selling_price'   => 'decimal:2',
+        'cost_price' => 'decimal:2',
+        'selling_price' => 'decimal:2',
         'attributes_json' => 'array',
-        'is_active'       => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     public static function findBySku(string $sku_code): ?self

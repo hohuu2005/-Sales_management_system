@@ -40,6 +40,7 @@ class LichSuHoaDonPosTest extends TestCase
             'status' => $status,
         ]);
         DB::table('orders')->where('id', $order->id)->update(['created_at' => $createdAt]);
+
         return $order->fresh();
     }
 
@@ -63,7 +64,7 @@ class LichSuHoaDonPosTest extends TestCase
     {
         $sales = $this->createSalesUser();
         for ($i = 1; $i <= 25; $i++) {
-            $this->createOrder($sales, 'ORD-PAGE-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT), '2026-11-' . str_pad((string) (($i % 20) + 1), 2, '0', STR_PAD_LEFT) . ' 10:00:00', 1000 * $i);
+            $this->createOrder($sales, 'ORD-PAGE-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT), '2026-11-'.str_pad((string) (($i % 20) + 1), 2, '0', STR_PAD_LEFT).' 10:00:00', 1000 * $i);
         }
         $this->actingAs($sales)->get('/pos/history?page=2')->assertOk()->assertSeeText('Trang 2')->assertSee('ORD-PAGE-22');
     }
@@ -81,7 +82,7 @@ class LichSuHoaDonPosTest extends TestCase
     {
         $sales = $this->createSalesUser();
         $order = $this->createOrder($sales, 'ORD-DETAIL-MINE', '2026-11-20 10:00:00', 100000);
-        $this->actingAs($sales)->get('/pos/history/' . $order->id)
+        $this->actingAs($sales)->get('/pos/history/'.$order->id)
             ->assertOk()->assertSee('ORD-DETAIL-MINE')->assertDontSee('unit_cost')->assertDontSee('giá vốn');
     }
 
@@ -90,7 +91,7 @@ class LichSuHoaDonPosTest extends TestCase
         $sales = $this->createSalesUser();
         $other = $this->createSalesUser(['employee_code' => 'NV-OTHER-2', 'username' => 'thu-ngan-khac-2', 'email' => 'thu-ngan-khac-2@sims.vn']);
         $order = $this->createOrder($other, 'ORD-OTHER-DETAIL', '2026-11-20 10:00:00', 100000);
-        $this->actingAs($sales)->get('/pos/history/' . $order->id)->assertNotFound();
+        $this->actingAs($sales)->get('/pos/history/'.$order->id)->assertNotFound();
     }
 
     public function test_xem_hoa_don_khong_ton_tai_tra_404(): void
@@ -118,7 +119,7 @@ class LichSuHoaDonPosTest extends TestCase
     {
         $sales = $this->createSalesUser();
         for ($i = 1; $i <= 25; $i++) {
-            $this->createOrder($sales, 'ORD-Q-' . $i, '2026-11-' . str_pad((string) (($i % 20) + 1), 2, '0', STR_PAD_LEFT) . ' 10:00:00', 1000);
+            $this->createOrder($sales, 'ORD-Q-'.$i, '2026-11-'.str_pad((string) (($i % 20) + 1), 2, '0', STR_PAD_LEFT).' 10:00:00', 1000);
         }
         DB::enableQueryLog();
         $this->actingAs($sales)->get('/pos/history');

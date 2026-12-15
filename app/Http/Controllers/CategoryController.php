@@ -98,7 +98,7 @@ class CategoryController extends Controller
         $n = 2;
 
         while (Category::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
-            $slug = $base . '-' . $n;
+            $slug = $base.'-'.$n;
             $n++;
         }
 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedInteger('import_quantity');
             $table->decimal('import_price', 15, 2);
             $table->decimal('subtotal', 15, 2);
-            
+
         });
     }
 

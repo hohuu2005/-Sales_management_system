@@ -12,9 +12,9 @@ use App\Exceptions\LoiBanHangException;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\PosOrderService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 use Throwable;
 
 class PosOrderController extends Controller
@@ -127,7 +127,7 @@ class PosOrderController extends Controller
 
         $escaped = str_replace(['!', '\\', '%', '_'], ['!!', '!!', '!%', '!_'], $q);
         $lower = mb_strtolower($escaped, 'UTF-8');
-        $pattern = '%' . $lower . '%';
+        $pattern = '%'.$lower.'%';
 
         $products = Product::with('inventory')
             ->where('is_active', true)
@@ -135,7 +135,7 @@ class PosOrderController extends Controller
                 $query->whereRaw("LOWER(sku_code) LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]);
             })
-            ->orderByRaw("CASE WHEN LOWER(sku_code) = ? THEN 0 WHEN LOWER(sku_code) LIKE ? THEN 1 ELSE 2 END", [mb_strtolower(trim($q), 'UTF-8'), mb_strtolower(trim($q), 'UTF-8') . '%'])
+            ->orderByRaw('CASE WHEN LOWER(sku_code) = ? THEN 0 WHEN LOWER(sku_code) LIKE ? THEN 1 ELSE 2 END', [mb_strtolower(trim($q), 'UTF-8'), mb_strtolower(trim($q), 'UTF-8').'%'])
             ->orderBy('name')
             ->limit(10)
             ->get();

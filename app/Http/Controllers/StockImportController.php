@@ -74,7 +74,7 @@ class StockImportController extends Controller
             );
         } catch (Throwable $e) {
             return back()
-                ->withErrors(['items' => 'Không lưu được phiếu nhập: ' . $e->getMessage()])
+                ->withErrors(['items' => 'Không lưu được phiếu nhập: '.$e->getMessage()])
                 ->withInput();
         }
 
