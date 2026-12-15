@@ -14,7 +14,7 @@ class ProductService
      * Nhờ vậy không bao giờ có sản phẩm mà thiếu dòng tồn kho.
      *
      * @param  array<string, mixed>  $data  sku_code, name, category_id, unit, cost_price, selling_price,
-     *                                      attributes, safety_stock, shelf_location
+     *                                      images, attributes, safety_stock, shelf_location
      */
     public function createWithInventory(array $data): Product
     {
@@ -28,6 +28,8 @@ class ProductService
                 'unit' => $data['unit'],
                 'cost_price' => $data['cost_price'],
                 'selling_price' => $data['selling_price'],
+                'image_url' => $data['images'][0] ?? null,
+                'images_json' => $data['images'] ?? [],
                 'attributes_json' => empty($data['attributes']) ? null : $data['attributes'],
                 'is_active' => true,
             ]);
@@ -66,6 +68,8 @@ class ProductService
                 'unit' => $data['unit'],
                 'cost_price' => $data['cost_price'],
                 'selling_price' => $data['selling_price'],
+                'image_url' => $data['images'][0] ?? null,
+                'images_json' => $data['images'] ?? [],
                 'attributes_json' => empty($data['attributes']) ? null : $data['attributes'],
                 'is_active' => $data['is_active'] ?? $product->is_active,
             ]);

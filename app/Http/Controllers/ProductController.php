@@ -7,8 +7,10 @@ use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\StockImportDetail;
 use App\Services\ProductService;
+use App\Support\ProductImageUrlList;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class ProductController extends Controller
@@ -56,7 +58,7 @@ class ProductController extends Controller
      */
     public function store(Request $request, ProductService $service)
     {
-        $data = $request->validate($this->productRules(null), $this->messages());
+        $data = $this->validatedProductData($request, null);
         $data['attributes'] = $this->collectAttributes($data);
 
         try {
@@ -74,7 +76,7 @@ class ProductController extends Controller
     public function update(Request $request, ProductService $service, $id)
     {
         $product = Product::findOrFail($id);
-        $data = $request->validate($this->productRules($product->id), $this->messages());
+        $data = $this->validatedProductData($request, $product->id);
         $data['attributes'] = $this->collectAttributes($data);
         $data['is_active'] = $request->boolean('is_active');
 
@@ -145,7 +147,25 @@ class ProductController extends Controller
             'attr_size' => ['nullable', 'string', 'max:30'],
             'attr_color' => ['nullable', 'string', 'max:30'],
             'attr_exp_date' => ['nullable', 'date', 'after:today'],
+            'image_urls' => ['nullable', 'string'],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validatedProductData(Request $request, ?int $ignoreId): array
+    {
+        $data = $request->validate($this->productRules($ignoreId), $this->messages());
+        $imageUrls = $data['image_urls'] ?? null;
+
+        if ($error = ProductImageUrlList::validationError($imageUrls)) {
+            throw ValidationException::withMessages(['image_urls' => $error]);
+        }
+
+        $data['images'] = ProductImageUrlList::parse($imageUrls);
+
+        return $data;
     }
 
     protected function messages(): array
@@ -157,6 +177,7 @@ class ProductController extends Controller
             'category_id.required' => 'Vui lòng chọn danh mục.',
             'category_id.exists' => 'Danh mục không tồn tại.',
             'unit.required' => 'Vui lòng nhập đơn vị tính.',
+            'image_urls.string' => 'Danh sách URL ảnh phải là văn bản.',
             'cost_price.required' => 'Vui lòng nhập giá vốn.',
             'cost_price.min' => 'Giá vốn không được âm.',
             'selling_price.required' => 'Vui lòng nhập giá bán.',

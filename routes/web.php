@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PosOrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockImportController;
 use App\Http\Controllers\UserController;
@@ -37,6 +38,12 @@ Route::middleware(['auth'])->group(function () {
 
     // ----- ADMIN: danh mục, hàng hóa, người dùng, báo cáo doanh thu -----
     Route::middleware(['role:ADMIN'])->group(function () {
+        Route::get('/products/import', [ProductImportController::class, 'index']);
+        Route::get('/products/import/template/{format}', [ProductImportController::class, 'downloadTemplate'])
+            ->whereIn('format', ['csv', 'xlsx']);
+        Route::post('/products/import/preview', [ProductImportController::class, 'preview']);
+        Route::post('/products/import/confirm', [ProductImportController::class, 'confirm']);
+
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/categories', [CategoryController::class, 'index']);
         Route::post('/categories', [CategoryController::class, 'store']);

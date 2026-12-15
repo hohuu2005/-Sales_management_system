@@ -52,6 +52,9 @@ th { background: #F8FAFC; color: #475569; text-align: left; padding: 12px; borde
 td { padding: 12px; border-bottom: 1px solid #E2E8F0; color: #1E293B; vertical-align: middle; }
 td.num, th.num { text-align: right; }
 .empty-row td { text-align: center; color: #64748B; padding: 28px; }
+.product-thumb { width: 48px; height: 48px; object-fit: cover; border: 1px solid #E2E8F0; border-radius: 6px; vertical-align: middle; }
+.import-errors { margin: 6px 0 0 18px; color: #991B1B; font-size: 13px; }
+.import-details { margin: 6px 0 0 18px; font-size: 13px; overflow-wrap: anywhere; }
 
 /* Nhãn trạng thái */
 .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }

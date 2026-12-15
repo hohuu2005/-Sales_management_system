@@ -143,7 +143,8 @@ Nguồn: `database/migrations/2026_10_28_162027_create_products_table.php`.
 | `unit` | varchar(30) | Đơn vị tính | Không cho null |
 | `cost_price` | decimal(15,2) | Giá vốn hiện tại | Mặc định 0 |
 | `selling_price` | decimal(15,2) | Giá bán hiện tại | Không cho null |
-| `image_url` | varchar(255) | Đường dẫn ảnh | Nullable, chưa triển khai upload |
+| `image_url` | varchar(255) | Ảnh chính tương thích dữ liệu cũ | Nullable; được đồng bộ với URL đầu tiên |
+| `images_json` | json | Danh sách URL ảnh | Nullable với dữ liệu cũ; tối đa 5 URL cho mỗi sản phẩm |
 | `attributes_json` | json | Size, màu, hạn sử dụng | Nullable |
 | `is_active` | boolean | Đang bán hay ngừng bán | Mặc định true |
 
