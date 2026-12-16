@@ -5,12 +5,16 @@ FROM php:8.4-apache
 LABEL org.opencontainers.image.source="https://github.com/hohuu2005/-Sales_management_system"
 LABEL org.opencontainers.image.description="SIMS - Sales and Inventory Management System (Laravel 13 MVC)"
 
-# 1. Cai dat cac goi he thong va extension PHP cho MySQL / Laravel
+# 1. Cai dat cac goi he thong va extension PHP cho MySQL / Laravel / GD
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     libzip-dev \
-    && docker-php-ext-install pdo pdo_mysql bcmath opcache \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_mysql gd zip bcmath opcache \
     && a2enmod rewrite \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
