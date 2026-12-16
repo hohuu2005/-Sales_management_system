@@ -12,13 +12,14 @@ class Product extends Model
 
     protected $fillable = [
         'sku_code', 'category_id', 'name', 'unit',
-        'cost_price', 'selling_price', 'image_url', 'attributes_json', 'is_active'
+        'cost_price', 'selling_price', 'image_url', 'images_json', 'attributes_json', 'is_active',
     ];
 
     // THÊM ĐOẠN NÀY ĐỂ ÉP KIỂU JSON
     protected $casts = [
         'cost_price'      => 'decimal:2',
         'selling_price'   => 'decimal:2',
+        'images_json'     => 'array',
         'attributes_json' => 'array',
         'is_active'       => 'boolean',
     ];
@@ -36,5 +37,17 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function imageUrls(): array
+    {
+        if (is_array($this->images_json)) {
+            return $this->images_json;
+        }
+
+        return $this->image_url ? [$this->image_url] : [];
     }
 }

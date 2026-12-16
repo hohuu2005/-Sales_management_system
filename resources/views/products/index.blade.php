@@ -11,6 +11,7 @@
         @php
             $attrs = $editing && is_array($editing->attributes_json) ? $editing->attributes_json : [];
             $inv = $editing ? $editing->inventory : null;
+            $imageUrls = $editing ? $editing->imageUrls() : [];
         @endphp
 
         {{-- Form thêm mới hoặc sửa (khi địa chỉ có ?edit=<id>). Thẻ details để thu gọn form thêm mới. --}}
@@ -68,6 +69,11 @@
                         <label for="safety_stock">Định mức tồn kho tối thiểu *</label>
                         <input class="input" id="safety_stock" name="safety_stock" type="number" min="0" step="1" required
                                value="{{ old('safety_stock', $inv ? $inv->safety_stock : 10) }}">
+                    </div>
+                    <div>
+                        <label for="image_urls">URL hình ảnh (tối đa 5, phân cách bằng dấu phẩy)</label>
+                        <textarea class="input" id="image_urls" name="image_urls" rows="2"
+                                  placeholder="https://example.com/anh-1.jpg, https://example.com/anh-2.jpg">{{ old('image_urls', implode(', ', $imageUrls)) }}</textarea>
                     </div>
                     <div>
                         <label for="shelf_location">Vị trí kệ</label>
@@ -134,7 +140,12 @@
         @endif
 
         <div class="card col-main">
-            <h3 class="card-title">{{ $manage ? 'Danh sách hàng hóa & tồn kho' : 'Tra cứu sản phẩm' }}</h3>
+            <div class="row-between card-title">
+                <h3>{{ $manage ? 'Danh sách hàng hóa & tồn kho' : 'Tra cứu sản phẩm' }}</h3>
+                @if ($manage)
+                    <a class="btn btn-outline btn-small" href="{{ url('/products/import') }}">Import Excel/CSV</a>
+                @endif
+            </div>
 
             <form method="GET" action="{{ $manage ? url('/products') : url('/products/search') }}" class="pos-scan mt">
                 @if ($manage && $categoryId)
@@ -149,6 +160,7 @@
                 <thead>
                     <tr>
                         <th>Mã SKU</th>
+                        <th>Ảnh</th>
                         <th>Tên hàng hóa</th>
                         <th>Danh mục</th>
                         <th>ĐVT</th>
@@ -170,9 +182,20 @@
                         @php
                             $a = is_array($product->attributes_json) ? $product->attributes_json : [];
                             $low = $product->inventory && $product->inventory->isLowStock();
+                            $imageUrls = $product->imageUrls();
                         @endphp
                         <tr class="{{ $product->is_active ? ($low ? 'row-low' : '') : 'row-off' }}">
                             <td><b>{{ $product->sku_code }}</b></td>
+                            <td>
+                                <img class="product-thumb"
+                                     src="{{ $imageUrls[0] ?? asset('images/product-placeholder.svg') }}"
+                                     data-fallback="{{ asset('images/product-placeholder.svg') }}"
+                                     onerror="this.onerror=null;this.src=this.dataset.fallback"
+                                     alt="Ảnh {{ $product->name }}" loading="lazy">
+                                @if (count($imageUrls) > 1)
+                                    <span class="muted">+{{ count($imageUrls) - 1 }}</span>
+                                @endif
+                            </td>
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->category ? $product->category->name : '' }}</td>
                             <td>{{ $product->unit }}</td>
@@ -215,14 +238,14 @@
                                         <form method="POST" action="{{ url('/products/' . $product->id) }}" class="inline-form">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-red btn-small">Xóa / Ngừng bán</button>
+                                            <button type="submit" class="btn btn-red btn-small">Ngừng bán</button>
                                         </form>
                                     @endif
                                 </td>
                             @endif
                         </tr>
                     @empty
-                        <tr class="empty-row"><td colspan="{{ $manage ? 11 : 9 }}">Không tìm thấy sản phẩm nào.</td></tr>
+                        <tr class="empty-row"><td colspan="{{ $manage ? 12 : 10 }}">Không tìm thấy sản phẩm nào.</td></tr>
                     @endforelse
                 </tbody>
             </table>

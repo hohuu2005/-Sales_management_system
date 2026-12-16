@@ -1,12 +1,12 @@
-# Hướng dẫn kiểm thử POS
+# Hướng dẫn kiểm thử SIMS
 
-**Mục đích tài liệu**: Hướng dẫn kiểm thử tự động và thủ công luồng bán hàng.
+**Mục đích tài liệu**: Hướng dẫn kiểm thử tự động và thủ công các luồng chính.
 
 **Ai nên đọc**: Người phát triển và người kiểm thử.
 
-**Cập nhật lần cuối**: 25/11/2026.
+**Cập nhật lần cuối**: 16/12/2026.
 
-**File liên quan**: `tests/Feature/ThanhToanPosTest.php`, `tests/Feature/ExampleTest.php`, `app/Services/PosOrderService.php`, `public/js/pos.js`.
+**File liên quan**: `tests/Feature/ThanhToanPosTest.php`, `tests/Feature/ProductImportTest.php`, `app/Services/PosOrderService.php`, `app/Services/ProductImportService.php`.
 
 ## Cập nhật code từ nhánh này
 
@@ -27,9 +27,20 @@ Hóa đơn cũ có thể có `order_details.unit_cost = 0` vì migration mới k
 ```bash
 php artisan test
 php artisan test --filter=ThanhToanPosTest
+php artisan test --filter=ProductImportTest
 ```
 
 Test mẫu `tests/Feature/ExampleTest.php` đã kỳ vọng `/` chuyển hướng về `/login`, không còn kỳ vọng 200. Xem `ExampleTest::test_the_application_returns_a_successful_response`.
+
+## Kiểm thử import hàng hóa
+
+1. Đăng nhập bằng tài khoản ADMIN, mở **Hàng hóa & Danh mục** rồi chọn **Import Excel/CSV**.
+2. Tải mẫu XLSX hoặc CSV và giữ nguyên tên cột.
+3. Thử import file `.xlsx`, `.xls` và `.csv`; xác nhận file được xem trước trước khi lưu.
+4. Kiểm tra dòng có danh mục không tồn tại, SKU trùng khác hoa/thường, giá hoặc tồn tối thiểu sai, HSD quá khứ và trên 5 URL ảnh được báo lỗi theo dòng.
+5. Đảm bảo chỉ các dòng hợp lệ được import sau khi xác nhận; thông báo phải nêu số dòng thành công và bị bỏ qua.
+6. Thử file vượt 5 MB hoặc 500 dòng; hệ thống phải từ chối file.
+7. Kiểm tra sản phẩm mới có tồn kho 0 và định mức tồn kho đúng như file.
 
 ## Danh sách ca tự động
 
